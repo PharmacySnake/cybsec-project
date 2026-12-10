@@ -5,23 +5,26 @@ from .models import Post
 #FLAWS
 #FIXES
 
+def home(request):
+    return render(request, 'home.html')
+
 def register(request):
-    return None
+    return render(request, 'register.html')
 
 def login_view(request):
-    return None
+    return render(request, 'login.html')
 
 def logout_view(request):
-    return None
+    return redirect('home')
 
 def post_detail(request, pk):
-    return None
+    return render(request, 'post_detail.html')
 
-def create_post(request):
-    return None
+def new_post(request):
+    return render(request, 'post_form.html')
 
 def edit_post(request, pk):
-    return None
+    return render(request, 'post_form.html')
 
 def delete_post(request, pk):
-    return None
+    return redirect('home')

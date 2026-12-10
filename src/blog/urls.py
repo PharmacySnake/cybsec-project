@@ -1,14 +1,14 @@
 from django.urls import path
-from . import views
+from .views import home, register, login_view, logout_view, new_post, post_detail, edit_post, delete_post
 
 urlpatterns = [
-    path('', views.home, name='home'),
-    path('register/', views.register, name='register'),
-    path('login/', views.login_view, name='login'),
-    path('logout/', views.logout_view, name='logout'),
-    path('post/new/', views.new_post, name='new_post'),
-    path('post/<int:pk>/', views.post_detail, name='post_detail'),
-    path('post/<int:pk>/edit/', views.edit_post, name='edit_post'),
-    path('post/<int:pk>/delete/', views.delete_post, name='delete_post'),
+    path('', home, name='home'),
+    path('register/', register, name='register'),
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    path('post/new/', new_post, name='new_post'),
+    path('post/<int:pk>/', post_detail, name='post_detail'),
+    path('post/<int:pk>/edit/', edit_post, name='edit_post'),
+    path('post/<int:pk>/delete/', delete_post, name='delete_post'),
     
 ]

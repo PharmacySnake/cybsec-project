@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>Login</h1>
+
+{% if error %}
+    <p style="color:red">{{ error }}</p>"
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <label>Username</label><br>
+    <input type="text" name="username"><br>
+    <label>Password</label><br>
+    <input type="text" name="password"><br>
+    <label><input type="checkbox" name="remember_me">Remember me</label><br>
+    <button type="submit">Login</button>
+</form>
+{% endblock %}

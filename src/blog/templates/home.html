@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h1>Posts</h1>
+
+<form action="{% url 'home' %}" method="get">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search posts">
+    <button type="submit">Search</button>
+</form>
+
+<ul>
+    {% for post in posts %}
+        <li>
+            <a href="/post/{{ post.id }}/">{{ post.tile}}</a>
+        </li>
+    {% empty %}
+        <li>No posts found</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}
