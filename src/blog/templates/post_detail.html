@@ -1,4 +1,4 @@
-{% extends 'base.html %}
+{% extends 'base.html' %}
 {% block content %}
 
 <h1>{{ post.title }}</h1>
@@ -8,7 +8,7 @@
 {% if user.is_authenticated and user == post.author %}
     <a href="{% url 'edit_post' post.id %}">Edit</a>
     <form action="{% url 'delete_post' post.id %}" method="post" style="display:inline">
-        {% csrf_toke %}
+        {% csrf_token %}
         <button type="submit">Delete</button>
     </form>
 {% endif %}
