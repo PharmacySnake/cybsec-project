@@ -85,20 +85,14 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 
-AUTH_PASSWORD_VALIDATORS = [
-    {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-    },
-    {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-    },
-]
+# FLAW 
+AUTH_PASSWORD_VALIDATORS = []
+#AUTH_PASSWORD_VALIDATORS = [
+#    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
+#    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
+#    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
+#    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},
+#]
 
 
 # Internationalization
@@ -119,3 +113,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/3.0/howto/static-files/
 
 STATIC_URL = '/static/'
+
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
