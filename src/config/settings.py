@@ -84,7 +84,7 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 
-AUTH_PASSWORD_VALIDATORS = []
+AUTH_PASSWORD_VALIDATORS = [] # Comment out for fix
 # FLAW 4: Identification and authentication failure
 # The password validation is disabled completely, so users can register a new account with a very
 # weak password. This makes gussing and brute-forcing some passwords very easy.
@@ -123,23 +123,23 @@ STATIC_URL = '/static/'
 #
 # FIX 1: A dedicated security logger needs to be configured to allow recordings of failed logins
 # and possible suspicious and/or malevolent activity. These logs can then be reviewed when needed.
-# LOGGING = {
-#     'version': 1,
-#     'disable_existing_loggers': False,
-#     'handlers': {
-#         'security_file': {
-#             'class': 'logging.FileHandler',
-#             'filename': os.path.join(BASE_DIR, 'security.log'),
-#         },
-#     },
-#     'loggers': {
-#         'security': {
-#             'handlers': ['security_file'],
-#             'level': 'INFO',
-#             'propagate': False,
-#         },
-#     },
-# }
+#LOGGING = {
+#    'version': 1,
+#    'disable_existing_loggers': False,
+#    'handlers': {
+#        'security_file': {
+#            'class': 'logging.FileHandler',
+#            'filename': os.path.join(BASE_DIR, 'security.log'),
+#        },
+#    },
+#    'loggers': {
+#        'security': {
+#            'handlers': ['security_file'],
+#            'level': 'INFO',
+#            'propagate': False,
+#        },
+#    },
+#}
 
 
 # Authentication and redirection

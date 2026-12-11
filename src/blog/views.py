@@ -1,4 +1,4 @@
-import sqlite3, base64#, logging, secrets, hashlib
+import sqlite3, base64#, logging, secrets
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
@@ -13,26 +13,26 @@ from .models import Post
 # monitored. This allows brute-force attacks to go unnoticed and content deleteon to be untraceable.
 #
 # FIX 1: Implement a security logger to monitor events in the program
-# security_logger = logging.getLogger('security')
+#security_logger = logging.getLogger('security')
 
 def home(request):
     query = request.GET.get('q', '')
 
     if query:
-        # FLAW 2: Injection
-        # The additional search term is inserted into the SQL query string.
-        # Example query: 
-        #   ' AND 1=0 UNION SELECT id, password, username, 1, 1 FROM auth_user WHERE is_superuser=1 OR ' 
-        # This lets the attacker read data from any table in the database, 
-        # as long as the number of columns matches the five in the original query.
-        #
-        # FIX 2: Use a parameterized query
-        # cursor.execute(
-        #   "SELECT id, title, content, author_id, created_at FROM blog_post WHERE title LIKE ?",
-        #   ('%' + query + '%',)
-        # )
         with sqlite3.connect(settings.DATABASES['default']['NAME']) as conn:
             cursor = conn.cursor()
+            # FLAW 2: Injection
+            # The additional search term is inserted into the SQL query string.
+            # Example query: 
+            #   ' AND 1=0 UNION SELECT id, password, username, 1, 1 FROM auth_user WHERE is_superuser=1 OR ' 
+            # This lets the attacker read data from any table in the database, 
+            # as long as the number of columns matches the five in the original query.
+            # FIX 2: Use a parameterized query
+            #cursor.execute(
+            #    "SELECT id, title, content, author_id, created_at FROM blog_post WHERE title LIKE ?",
+            #    ('%' + query + '%',)
+            #)
+            # Comment out the sql = ... row below for fix
             sql = "SELECT id, title, content, author_id, created_at FROM blog_post WHERE title LIKE '%%%s%%'" % query
             cursor.execute(sql)
             rows = cursor.fetchall()
@@ -66,9 +66,22 @@ def login_view(request):
         password = request.POST.get('password')
         remember_me = request.POST.get('remember_me')
 
+        # FLAW 4: Identification and authentication failures
+        # The amount of times a users password can be guessed is not limited.
+        # This allows the unlimited use of brute-force methods to discover weak passwords.
+        #
+        # FIX 4: Failed attempts should be added up for each user and lock the account for
+        # a period of time if the allowed amount of tries is exceeded.
+        #attempts_key = f'login_attempts_{username}'
+        #attempts = cache.get(attempts_key, 0)
+        #if attempts >= 5:
+        #    return render(request, 'login.html', {'error': 'Too many failed attempts. Try again later.'})
+        
         user = authenticate(request, username=username, password=password)
 
         if user is not None:
+            # FIX 4
+            #cache.delete(attempts_key)
             login(request, user)
             response = redirect('home')
 
@@ -81,13 +94,10 @@ def login_view(request):
                 # FIX 3: A password should never be stored in a cookie. Only a well encrypted token
                 # should be stored in a cookie, which hash, containing the password etc. is stored
                 # in the database.
-                # import secrets, hashlib
-                # raw_token = secrets.token_urlsafe(32)
-                # token_hash = hashlib.sha256(raw_token.encode()).hexdigest()
-                # RememberToken.objects.update_or_create(
-                #   user=user, defaults={'token_hash': token_hash}
-                # )
-                # response.set_cookie('remember_me', raw_token, max_age=24*3600, httponly=True)
+                #import secrets, hashlib
+                #raw_token = secrets.token_urlsafe(32)
+                #response.set_cookie('remember_me', raw_token, max_age=24*3600, httponly=True)
+                # Comment out the four rows below for fix
                 token = base64.b64encode(
                 f'{username}:{password}'.encode()
                 ).decode()
@@ -96,25 +106,17 @@ def login_view(request):
             return response
         
         else:
-            # FLAW 4: Identification and authentication failures
-            # The amount of times a users password can be guessed is not limited.
-            # This allows the unlimited use of brute-force methods to discover weak passwords.
-            #
-            # FIX 4: Failed attempts should be added up for each user and lock the account for
-            # a period of time if the allowed amount of tries is exceeded. 
-            # from django.core.cache import cache
-            # attempts_key = f'login_attempts_{username}'
-            # attempts = cache.get(attempts_key, 0) + 1
-            # cache.set(attempts_key, attempts, timeout=300)
-            # if attempts >= 5:
-            #   return render(request, 'login.html', {
-            #       'error': 'Too many failed attempts.'
-            #   })
-            #
-            # security_logger.warning(
-            #   'Failed login attempt for username=%s from %s',
-            #   username, request.META.get('REMOTE_ADDR')
-            # )
+            # FIX 4 continues     
+            #from django.core.cache import cache
+            #attempts += 1
+            #cache.set(attempts_key, attempts, timeout=300)
+
+            # FLAW 1 continues: not counting failed login attempts
+            # FIX 1 continues: counting failed login attempts
+            #security_logger.warning(
+            #  'Failed login attempt for username=%s from %s',
+            #  username, request.META.get('REMOTE_ADDR')
+            #)
             return render(request, 'login.html', {'error': 'Invalid username or password'})
         
     return render(request, 'login.html')
@@ -153,8 +155,8 @@ def edit_post(request, pk):
     # no check if the post editor is its author. 
     #
     # FIX 5: The post should also be filtered by the author
-    # post = get_object_or_404(Post, pk=pk, author=request.user)
-    post = get_object_or_404(Post, pk=pk)
+    #post = get_object_or_404(Post, pk=pk, author=request.user)
+    post = get_object_or_404(Post, pk=pk) # Comment out for fix
     
     if request.method == 'POST':
         post.title = request.POST.get('title')
@@ -170,12 +172,12 @@ def edit_post(request, pk):
 def delete_post(request, pk):
     # FLAW 5: Same flaw as in edit_post
     # FIX 5: The post should also be filtered by the author
-    # post = get_object_or_404(Post, pk=pk, author=request.user)
-    post = get_object_or_404(Post, pk=pk)
+    #post = get_object_or_404(Post, pk=pk, author=request.user)
+    post = get_object_or_404(Post, pk=pk) # Comment out for fix
     post.delete()
 
-    # FLAW 1: Who deleted the post is not logged
-    # FIX 1: Log who deleted the post
-    # security_logger.info('Post %s deleted by %s', pk, request.user)
+    # FLAW 1 continues: Who deleted the post is not logged
+    # FIX 1 continues: Log who deleted the post
+    #security_logger.info('Post %s deleted by %s', pk, request.user)
 
     return redirect('home')
