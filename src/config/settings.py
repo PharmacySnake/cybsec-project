@@ -24,7 +24,6 @@ SECRET_KEY = '_#h3^7@u)4ry6p@q_%uh%0tdah_47*k0it0pobh%p-c_2b=u0n'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
-
 ALLOWED_HOSTS = []
 
 
@@ -85,8 +84,14 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 
-# FLAW 
 AUTH_PASSWORD_VALIDATORS = []
+# FLAW 4: Identification and authentication failure
+# The password validation is disabled completely, so users can register a new account with a very
+# weak password. This makes gussing and brute-forcing some passwords very easy.
+#
+# Fix 4: Django's standard password validators should be active. They implement the minimum length,
+# inhibit common passwords and prevent passwords that are similar to known information of the
+# user, for example password cannot be the username.
 #AUTH_PASSWORD_VALIDATORS = [
 #    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',},
 #    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
@@ -99,13 +104,9 @@ AUTH_PASSWORD_VALIDATORS = []
 # https://docs.djangoproject.com/en/3.0/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_L10N = True
-
 USE_TZ = True
 
 
@@ -114,6 +115,34 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 
+
+# FLAW 1: Security logging and monitoring failures
+# The application doesn't have a dedicated security logging configuration. This will prevent 
+# security events, such as failed login attempts and malevolent activity, from being
+# recorded, which would support monitoring and possible investigations.
+#
+# FIX 1: A dedicated security logger needs to be configured to allow recordings of failed logins
+# and possible suspicious and/or malevolent activity. These logs can then be reviewed when needed.
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'handlers': {
+#         'security_file': {
+#             'class': 'logging.FileHandler',
+#             'filename': os.path.join(BASE_DIR, 'security.log'),
+#         },
+#     },
+#     'loggers': {
+#         'security': {
+#             'handlers': ['security_file'],
+#             'level': 'INFO',
+#             'propagate': False,
+#         },
+#     },
+# }
+
+
+# Authentication and redirection
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
